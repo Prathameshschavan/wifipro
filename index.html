@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WiFiPro Manager</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+  --secondary: #7c3aed;
+  --success: #16a34a;
+  --success-light: #f0fdf4;
+  --warning: #d97706;
+  --warning-light: #fffbeb;
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --info: #0891b2;
+  --info-light: #ecfeff;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --sidebar-width: 260px;
+  --header-height: 64px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;outline:none}
+input,select,textarea{outline:none;font-family:inherit}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-width);background:#fff;border-right:1px solid var(--gray-200);z-index:200;display:flex;flex-direction:column;transition:transform .3s ease;overflow-y:auto}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--gray-100);flex-shrink:0}
+.sidebar-logo .logo-wrap{display:flex;align-items:center;gap:10px}
+.sidebar-logo .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;flex-shrink:0}
+.sidebar-logo .logo-text{font-size:16px;font-weight:700;color:var(--gray-900);line-height:1.2}
+.sidebar-logo .logo-sub{font-size:11px;color:var(--gray-400);font-weight:400}
+.sidebar-nav{padding:12px 0;flex:1}
+.nav-section{margin-bottom:4px}
+.nav-section-label{padding:8px 20px 4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--gray-400)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:1px 8px;border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;color:var(--gray-600);font-size:13.5px;font-weight:500;position:relative}
+.nav-item:hover{background:var(--gray-50);color:var(--gray-900)}
+.nav-item.active{background:var(--primary-light);color:var(--primary);font-weight:600}
+.nav-item .nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-item .nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center}
+.nav-item .nav-badge.warn{background:var(--warning)}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--gray-100);flex-shrink:0}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--radius-sm);cursor:pointer;transition:background .15s}
+.sidebar-user:hover{background:var(--gray-50)}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.user-info .user-name{font-size:13px;font-weight:600;color:var(--gray-800)}
+.user-info .user-role{font-size:11px;color:var(--gray-400)}
+
+/* ── OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150}
+.overlay.show{display:block}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-width);min-height:100vh;display:flex;flex-direction:column;transition:margin .3s}
+
+/* ── HEADER ── */
+.header{position:sticky;top:0;z-index:100;height:var(--header-height);background:#fff;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:12px;padding:0 20px}
+.header-menu-btn{display:none;width:36px;height:36px;border-radius:var(--radius-sm);background:var(--gray-100);align-items:center;justify-content:center;color:var(--gray-600);font-size:18px;cursor:pointer}
+.header-title{font-size:17px;font-weight:700;color:var(--gray-900);flex:1}
+.header-search{display:flex;align-items:center;gap:8px;background:var(--gray-100);border-radius:var(--radius-sm);padding:6px 12px;width:220px}
+.header-search input{background:none;border:none;font-size:13px;color:var(--gray-700);width:100%}
+.header-search input::placeholder{color:var(--gray-400)}
+.header-search .search-icon{color:var(--gray-400);font-size:14px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.header-btn{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--gray-100);display:flex;align-items:center;justify-content:center;color:var(--gray-600);font-size:16px;cursor:pointer;transition:background .15s;position:relative}
+.header-btn:hover{background:var(--gray-200)}
+.header-btn .badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid #fff}
+
+/* ── PAGE ── */
+.page{display:none;padding:24px;flex:1}
+.page.active{display:block}
+.page-header{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-title{font-size:22px;font-weight:700;color:var(--gray-900)}
+.page-subtitle{font-size:13px;color:var(--gray-500);margin-top:2px}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;transition:all .15s;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:var(--gray-100);color:var(--gray-700)}
+.btn-secondary:hover{background:var(--gray-200)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-warning:hover{background:#b45309}
+.btn-outline{background:transparent;border:1.5px solid var(--gray-300);color:var(--gray-700)}
+.btn-outline:hover{background:var(--gray-50)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center;border-radius:var(--radius-sm)}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.kpi-card{background:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:1px solid var(--gray-100);position:relative;overflow:hidden;cursor:default}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-card.blue::before{background:linear-gradient(90deg,var(--primary),#60a5fa)}
+.kpi-card.green::before{background:linear-gradient(90deg,var(--success),#4ade80)}
+.kpi-card.red::before{background:linear-gradient(90deg,var(--danger),#f87171)}
+.kpi-card.yellow::before{background:linear-gradient(90deg,var(--warning),#fbbf24)}
+.kpi-card.purple::before{background:linear-gradient(90deg,var(--secondary),#a78bfa)}
+.kpi-card.cyan::before{background:linear-gradient(90deg,var(--info),#22d3ee)}
+.kpi-label{font-size:12px;color:var(--gray-500);font-weight:500;margin-bottom:8px}
+.kpi-value{font-size:26px;font-weight:800;color:var(--gray-900);line-height:1;margin-bottom:6px}
+.kpi-sub{font-size:11px;color:var(--gray-400);display:flex;align-items:center;gap:4px}
+.kpi-sub .up{color:var(--success)}
+.kpi-sub .down{color:var(--danger)}
+.kpi-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:32px;opacity:.12}
+
+/* ── CHARTS ── */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:24px}
+.chart-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray-100)}
+.chart-card.wide{grid-column:span 2}
+.chart-title{font-size:14px;font-weight:700;color:var(--gray-800);margin-bottom:4px}
+.chart-sub{font-size:12px;color:var(--gray-400);margin-bottom:16px}
+.chart-wrap{position:relative;height:220px;width:100%}
+.chart-wrap canvas{display:block;width:100%!important}
+
+/* ── TABLES ── */
+.table-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--gray-100);overflow:hidden;margin-bottom:24px}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-header-title{font-size:14px;font-weight:700;color:var(--gray-800)}
+.table-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-input{padding:6px 10px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:12px;color:var(--gray-700);background:#fff;min-width:120px}
+.filter-input:focus{border-color:var(--primary)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray-500);background:var(--gray-50);border-bottom:1px solid var(--gray-200);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--gray-100);transition:background .1s}
+tbody tr:hover{background:var(--gray-50)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:12px 16px;font-size:13px;color:var(--gray-700);vertical-align:middle}
+.table-footer{padding:12px 20px;border-top:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.table-info{font-size:12px;color:var(--gray-400)}
+.pagination{display:flex;gap:4px}
+.page-btn{width:30px;height:30px;border-radius:6px;border:1.5px solid var(--gray-200);background:#fff;font-size:12px;font-weight:600;color:var(--gray-600);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.page-btn:hover{border-color:var(--primary);color:var(--primary)}
+.page-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.badge-active{background:#dcfce7;color:#15803d}
+.badge-expired{background:#fee2e2;color:#dc2626}
+.badge-suspended{background:#fef3c7;color:#d97706}
+.badge-pending{background:#e0e7ff;color:#4338ca}
+.badge-paid{background:#dcfce7;color:#15803d}
+.badge-unpaid{background:#fee2e2;color:#dc2626}
+.badge-partial{background:#fef3c7;color:#d97706}
+
+/* ── MODALS ── */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;padding:16px;overflow-y:auto;align-items:flex-start;justify-content:center}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:var(--radius);width:100%;max-width:560px;box-shadow:var(--shadow-lg);margin:auto;animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:700;color:var(--gray-900)}
+.modal-close{width:30px;height:30px;border-radius:6px;background:var(--gray-100);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:16px;transition:background .15s}
+.modal-close:hover{background:var(--gray-200)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--gray-100);display:flex;justify-content:flex-end;gap:8px}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid.cols-1{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:600;color:var(--gray-700)}
+.form-label .req{color:var(--danger)}
+.form-control{padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:13px;color:var(--gray-800);background:#fff;transition:border .15s;width:100%}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.form-control::placeholder{color:var(--gray-400)}
+select.form-control{cursor:pointer}
+.form-hint{font-size:11px;color:var(--gray-400)}
+
+/* ── PROFILE PAGE ── */
+.profile-hero{background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:var(--radius);padding:28px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden}
+.profile-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07)}
+.profile-avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:12px;border:3px solid rgba(255,255,255,.3)}
+.profile-name{font-size:22px;font-weight:800;margin-bottom:4px}
+.profile-id{font-size:13px;opacity:.8}
+.profile-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px}
+.profile-meta-item{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}
+
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:20px}
+.detail-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray-100)}
+.detail-card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray-400);margin-bottom:14px}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--gray-50)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{font-size:12px;color:var(--gray-500)}
+.detail-val{font-size:13px;font-weight:600;color:var(--gray-800);text-align:right}
+
+/* ── RENEWAL CARDS ── */
+.renewal-section{margin-bottom:24px}
+.renewal-section-title{font-size:14px;font-weight:700;color:var(--gray-700);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.renewal-section-title .dot{width:8px;height:8px;border-radius:50%}
+.renewal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.renewal-card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border:1px solid var(--gray-100);display:flex;flex-direction:column;gap:10px}
+.renewal-card-header{display:flex;justify-content:space-between;align-items:flex-start}
+.renewal-customer{font-size:14px;font-weight:700;color:var(--gray-900)}
+.renewal-phone{font-size:12px;color:var(--gray-500);margin-top:2px}
+.renewal-plan{font-size:12px;color:var(--gray-600);background:var(--gray-100);padding:3px 8px;border-radius:20px}
+.renewal-expiry{font-size:12px;font-weight:600}
+.renewal-actions{display:flex;gap:6px}
+
+/* ── ACTIVITY FEED ── */
+.activity-feed{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-50)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+.activity-content{flex:1;min-width:0}
+.activity-title{font-size:13px;font-weight:600;color:var(--gray-800)}
+.activity-desc{font-size:12px;color:var(--gray-500);margin-top:2px}
+.activity-time{font-size:11px;color:var(--gray-400);white-space:nowrap;margin-top:4px}
+
+/* ── STATS ROW ── */
+.stats-row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:6px}
+.stat-item{text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:var(--gray-900)}
+.stat-lbl{font-size:11px;color:var(--gray-400)}
+
+/* ── NOTIFICATION ── */
+.notif-list{display:flex;flex-direction:column;gap:0}
+.notif-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--gray-100);align-items:flex-start}
+.notif-item:last-child{border-bottom:none}
+.notif-item.unread{background:var(--primary-light);margin:0 -20px;padding:14px 20px;border-radius:var(--radius-sm)}
+.notif-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.notif-body{flex:1}
+.notif-title{font-size:13px;font-weight:600;color:var(--gray-800)}
+.notif-msg{font-size:12px;color:var(--gray-500);margin-top:2px}
+.notif-time{font-size:11px;color:var(--gray-400);margin-top:4px}
+
+/* ── COMING SOON ── */
+.coming-soon{text-align:center;padding:60px 24px}
+.coming-soon-icon{font-size:64px;margin-bottom:16px}
+.coming-soon h3{font-size:20px;font-weight:700;color:var(--gray-800);margin-bottom:8px}
+.coming-soon p{font-size:14px;color:var(--gray-500);max-width:400px;margin:0 auto 20px}
+.coming-soon-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:6px 16px;border-radius:20px;font-size:12px;font-weight:700}
+
+/* ── PLAN CARDS ── */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.plan-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:2px solid var(--gray-100);cursor:pointer;transition:all .15s;position:relative}
+.plan-card.popular{border-color:var(--primary)}
+.plan-card.popular::before{content:'Popular';position:absolute;top:-1px;right:16px;background:var(--primary);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:0 0 6px 6px;letter-spacing:.5px}
+.plan-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.plan-name{font-size:15px;font-weight:700;color:var(--gray-900);margin-bottom:4px}
+.plan-speed{font-size:28px;font-weight:800;color:var(--primary);margin-bottom:4px}
+.plan-speed span{font-size:13px;font-weight:500;color:var(--gray-500)}
+.plan-price{font-size:22px;font-weight:800;color:var(--gray-900);margin-bottom:2px}
+.plan-duration{font-size:12px;color:var(--gray-400);margin-bottom:14px}
+.plan-features{list-style:none;margin-bottom:16px}
+.plan-features li{font-size:12px;color:var(--gray-600);padding:3px 0;display:flex;align-items:center;gap:6px}
+.plan-features li::before{content:'✓';color:var(--success);font-weight:700;font-size:11px}
+
+/* ── AREA CARDS ── */
+.area-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.area-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray-100)}
+.area-name{font-size:16px;font-weight:700;color:var(--gray-900);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.area-stat{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--gray-50);font-size:12px}
+.area-stat:last-child{border-bottom:none}
+.area-stat-key{color:var(--gray-500)}
+.area-stat-val{font-weight:700;color:var(--gray-800)}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#fff;border-radius:var(--radius-sm);padding:12px 16px;box-shadow:var(--shadow-lg);border:1px solid var(--gray-200);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--gray-800);pointer-events:all;animation:toastIn .3s ease;max-width:320px}
+.toast.success{border-left:4px solid var(--success)}
+.toast.error{border-left:4px solid var(--danger)}
+.toast.info{border-left:4px solid var(--primary)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .chart-card.wide{grid-column:span 1}
+}
+@media(max-width:768px){
+  :root{--sidebar-width:260px}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .header-menu-btn{display:flex}
+  .header-search{display:none}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .page{padding:16px}
+  .page-header{gap:8px}
+  .page-title{font-size:18px}
+  .plan-grid{grid-template-columns:1fr 1fr}
+  .renewal-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .kpi-value{font-size:20px}
+  .plan-grid{grid-template-columns:1fr}
+  .area-grid{grid-template-columns:1fr 1fr}
+  .header{padding:0 12px}
+  .page{padding:12px}
+  .page-actions .btn span{display:none}
+  thead th:nth-child(n+4){display:none}
+  tbody td:nth-child(n+4){display:none}
+}
+
+/* ── REPORT ── */
+.report-filters{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray-100);margin-bottom:20px}
+.report-filters .form-grid{gap:12px;align-items:end}
+
+/* ── SETTINGS ── */
+.settings-section{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:1px solid var(--gray-100);margin-bottom:20px}
+.settings-section-title{font-size:15px;font-weight:700;color:var(--gray-900);margin-bottom:4px}
+.settings-section-sub{font-size:12px;color:var(--gray-400);margin-bottom:20px}
+.settings-divider{height:1px;background:var(--gray-100);margin:16px 0}
+
+/* ── INLINE SEARCH ── */
+.mobile-search{display:none;padding:0 16px 12px}
+@media(max-width:768px){
+  .mobile-search{display:block}
+  .mobile-search .header-search{display:flex;width:100%;border-radius:var(--radius-sm)}
+}
+
+/* toggle switch */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-info .toggle-title{font-size:13px;font-weight:600;color:var(--gray-800)}
+.toggle-info .toggle-desc{font-size:11px;color:var(--gray-400);margin-top:2px}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--gray-300);border-radius:12px;cursor:pointer;transition:.2s}
+.toggle-slider::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--primary)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+
+/* receipt */
+.receipt{background:#fff;border-radius:var(--radius);border:1px solid var(--gray-200);padding:24px;max-width:420px;margin:0 auto}
+.receipt-logo{text-align:center;margin-bottom:16px}
+.receipt-logo .r-name{font-size:18px;font-weight:800;color:var(--gray-900)}
+.receipt-logo .r-tag{font-size:11px;color:var(--gray-400)}
+.receipt-divider{border:none;border-top:1px dashed var(--gray-300);margin:14px 0}
+.receipt-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
+.receipt-row.total{font-weight:700;font-size:15px;color:var(--gray-900);border-top:2px solid var(--gray-200);margin-top:8px;padding-top:10px}
+.receipt-footer{text-align:center;margin-top:16px;font-size:11px;color:var(--gray-400)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-wrap">
+      <div class="logo-icon">W</div>
+      <div>
+        <div class="logo-text">WiFiPro Manager</div>
+        <div class="logo-sub">ISP Management System</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Management</div>
+      <div class="nav-item" onclick="navigate('customers')">
+        <span class="nav-icon">👥</span> Customers
+      </div>
+      <div class="nav-item" onclick="navigate('plans')">
+        <span class="nav-icon">📦</span> Internet Plans
+      </div>
+      <div class="nav-item" onclick="navigate('recharge')">
+        <span class="nav-icon">⚡</span> Recharge
+      </div>
+      <div class="nav-item" onclick="navigate('renewal')">
+        <span class="nav-icon">🔄</span> Renewals
+        <span class="nav-badge warn" id="renewal-badge">0</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Finance</div>
+      <div class="nav-item" onclick="navigate('billing')">
+        <span class="nav-icon">💳</span> Billing & Payments
+      </div>
+      <div class="nav-item" onclick="navigate('dues')">
+        <span class="nav-icon">⚠️</span> Due Management
+        <span class="nav-badge" id="dues-badge">0</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Operations</div>
+      <div class="nav-item" onclick="navigate('areas')">
+        <span class="nav-icon">📍</span> Areas & Zones
+      </div>
+      <div class="nav-item" onclick="navigate('reports')">
+        <span class="nav-icon">📈</span> Reports
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">System</div>
+      <div class="nav-item" onclick="navigate('notifications')">
+        <span class="nav-icon">🔔</span> Notifications
+        <span class="nav-badge" id="notif-badge">5</span>
+      </div>
+      <div class="nav-item" onclick="navigate('settings')">
+        <span class="nav-icon">⚙️</span> Settings
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <header class="header">
+    <button class="header-menu-btn" id="menuBtn" onclick="toggleSidebar()">☰</button>
+    <div class="header-title" id="headerTitle">Dashboard</div>
+    <div class="header-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search customers..." id="globalSearch" oninput="handleGlobalSearch(this.value)">
+    </div>
+    <div class="header-actions">
+      <div class="header-btn" onclick="navigate('notifications')" title="Notifications">
+        🔔<span class="badge"></span>
+      </div>
+      <div class="header-btn" onclick="navigate('settings')" title="Settings">⚙️</div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="mobile-search">
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search customers..." oninput="handleGlobalSearch(this.value)">
+      </div>
+    </div>
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle" id="dash-date"></div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm" onclick="navigate('reports')">📈 Reports</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('addCustomerModal')">+ Add Customer</button>
+      </div>
+    </div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="chart-grid">
+      <div class="chart-card wide">
+        <div class="chart-title">Revenue Trend</div>
+        <div class="chart-sub">Monthly revenue over last 6 months</div>
+        <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Customer Status</div>
+        <div class="chart-sub">Active vs Expired vs Suspended</div>
+        <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Popular Plans</div>
+        <div class="chart-sub">Subscribers per plan</div>
+        <div class="chart-wrap"><canvas id="plansChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">New Customers</div>
+        <div class="chart-sub">Monthly additions</div>
+        <div class="chart-wrap"><canvas id="newCustChart"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-card" style="margin-bottom:24px">
+      <div class="table-header" style="border:none;padding:0 0 12px">
+        <div class="chart-title">Recent Activity</div>
+      </div>
+      <div class="activity-feed" id="activityFeed"></div>
+    </div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">⚠️ Expiring Soon (Next 7 Days)</div>
+        <button class="btn btn-warning btn-sm" onclick="navigate('renewal')">View All</button>
+      </div>
+      <div class="table-wrap">
+        <table id="expiringSoonTable">
+          <thead><tr><th>Customer</th><th>Plan</th><th>Expires</th><th>Days Left</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="page" id="page-customers">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Customer Management</div>
+        <div class="page-subtitle">Manage all your internet subscribers</div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm">📥 Import</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('addCustomerModal')">+ Add Customer</button>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">All Customers</div>
+        <div class="table-filters">
+          <input class="filter-input" placeholder="Search..." id="custSearch" oninput="renderCustomers()">
+          <select class="filter-input" id="custStatusFilter" onchange="renderCustomers()">
+            <option value="">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Expired">Expired</option>
+            <option value="Suspended">Suspended</option>
+            <option value="Pending Installation">Pending</option>
+          </select>
+          <select class="filter-input" id="custAreaFilter" onchange="renderCustomers()">
+            <option value="">All Areas</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Mobile</th><th>Area</th><th>Plan</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="customerTableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <div class="table-info" id="custTableInfo"></div>
+        <div class="pagination" id="custPagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER PROFILE -->
+  <div class="page" id="page-profile">
+    <div class="page-header">
+      <button class="btn btn-secondary btn-sm" onclick="navigate('customers')">← Back</button>
+      <div class="page-actions">
+        <button class="btn btn-warning btn-sm" onclick="openRechargeForCustomer()">⚡ Recharge</button>
+        <button class="btn btn-primary btn-sm" id="editCustomerBtn">✏️ Edit</button>
+      </div>
+    </div>
+    <div id="profileContent"></div>
+  </div>
+
+  <!-- PLANS -->
+  <div class="page" id="page-plans">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Internet Plans</div>
+        <div class="page-subtitle">Manage your subscription plans</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addPlanModal')">+ Create Plan</button>
+    </div>
+    <div class="plan-grid" id="planGrid"></div>
+    <div class="table-card">
+      <div class="table-header"><div class="table-header-title">All Plans</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Plan Name</th><th>Speed</th><th>Duration</th><th>Price</th><th>GST</th><th>Final</th><th>Subscribers</th><th>Actions</th></tr></thead>
+          <tbody id="plansTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECHARGE -->
+  <div class="page" id="page-recharge">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Recharge Management</div>
+        <div class="page-subtitle">Process plan recharges and renewals</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px" id="rechargeGrid">
+      <div class="settings-section">
+        <div class="settings-section-title">New Recharge</div>
+        <div class="settings-section-sub">Select customer and plan to process recharge</div>
+        <div class="form-grid cols-1" style="gap:14px">
+          <div class="form-group">
+            <label class="form-label">Customer <span class="req">*</span></label>
+            <select class="form-control" id="rcCustomer" onchange="onRcCustomerChange()">
+              <option value="">Select Customer...</option>
+            </select>
+          </div>
+          <div class="form-group" id="rcCurrentPlanWrap" style="display:none">
+            <label class="form-label">Current Plan</label>
+            <div id="rcCurrentPlan" style="font-size:13px;padding:8px 12px;background:var(--gray-50);border-radius:var(--radius-sm);color:var(--gray-600)"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Select Plan <span class="req">*</span></label>
+            <select class="form-control" id="rcPlan" onchange="onRcPlanChange()">
+              <option value="">Select Plan...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Start Date <span class="req">*</span></label>
+            <input type="date" class="form-control" id="rcStartDate" onchange="calcExpiry()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry Date</label>
+            <input type="date" class="form-control" id="rcExpiryDate" readonly style="background:var(--gray-50)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Mode <span class="req">*</span></label>
+            <select class="form-control" id="rcPayMode">
+              <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount Received (₹) <span class="req">*</span></label>
+            <input type="number" class="form-control" id="rcAmount" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-control" id="rcNotes" rows="2" placeholder="Optional notes..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="processRecharge()">⚡ Process Recharge</button>
+        </div>
+      </div>
+      <div>
+        <div class="settings-section" id="rcSummaryCard">
+          <div class="settings-section-title">Plan Summary</div>
+          <div class="settings-section-sub">Details will appear when you select a plan</div>
+          <div id="rcSummaryContent"></div>
+        </div>
+        <div class="table-card" style="margin-top:20px">
+          <div class="table-header"><div class="table-header-title">Recent Recharges</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Plan</th><th>Date</th><th>Amount</th><th>Receipt</th></tr></thead>
+              <tbody id="recentRechargesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENEWAL -->
+  <div class="page" id="page-renewal">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Renewal Management</div>
+        <div class="page-subtitle">Track and manage plan renewals</div>
+      </div>
+    </div>
+    <div id="renewalContent"></div>
+  </div>
+
+  <!-- BILLING -->
+  <div class="page" id="page-billing">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Billing & Payments</div>
+        <div class="page-subtitle">Track all invoices and payment transactions</div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm">📊 Export</button>
+      </div>
+    </div>
+    <div class="kpi-grid" id="billingKpis"></div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">Payment Transactions</div>
+        <div class="table-filters">
+          <input class="filter-input" placeholder="Search..." id="billSearch" oninput="renderBilling()">
+          <select class="filter-input" id="billModeFilter" onchange="renderBilling()">
+            <option value="">All Modes</option>
+            <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Invoice #</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Mode</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="billingTableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <div class="table-info" id="billTableInfo"></div>
+        <div class="pagination" id="billPagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUES -->
+  <div class="page" id="page-dues">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Due Management</div>
+        <div class="page-subtitle">Customers with pending payments</div>
+      </div>
+    </div>
+    <div class="kpi-grid" id="duesKpis"></div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">Pending Dues</div>
+        <div class="table-filters">
+          <input class="filter-input" placeholder="Search..." id="dueSearch" oninput="renderDues()">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Mobile</th><th>Amount Due</th><th>Due Since</th><th>Days Overdue</th><th>Last Recharge</th><th>Actions</th></tr></thead>
+          <tbody id="duesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREAS -->
+  <div class="page" id="page-areas">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Areas & Zones</div>
+        <div class="page-subtitle">Service area management</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addAreaModal')">+ Add Area</button>
+    </div>
+    <div class="area-grid" id="areaGrid"></div>
+    <div class="table-card">
+      <div class="table-header"><div class="table-header-title">Area Overview</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Total Customers</th><th>Active</th><th>Expired</th><th>Revenue</th><th>Coverage</th></tr></thead>
+          <tbody id="areasTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="page" id="page-reports">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Reports</div>
+        <div class="page-subtitle">Generate and export business reports</div>
+      </div>
+    </div>
+    <div class="report-filters">
+      <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        <div class="form-group">
+          <label class="form-label">Report Type</label>
+          <select class="form-control" id="reportType" onchange="renderReport()">
+            <option value="revenue">Revenue Report</option>
+            <option value="customer">Customer Report</option>
+            <option value="recharge">Recharge Report</option>
+            <option value="expiry">Expiry Report</option>
+            <option value="collection">Collection Report</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">From Date</label>
+          <input type="date" class="form-control" id="reportFrom">
+        </div>
+        <div class="form-group">
+          <label class="form-label">To Date</label>
+          <input type="date" class="form-control" id="reportTo">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Area</label>
+          <select class="form-control" id="reportArea">
+            <option value="">All Areas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Plan</label>
+          <select class="form-control" id="reportPlan">
+            <option value="">All Plans</option>
+          </select>
+        </div>
+        <div class="form-group" style="align-self:end">
+          <button class="btn btn-primary" style="width:100%" onclick="renderReport()">🔍 Generate</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-secondary btn-sm">📄 Export PDF</button>
+        <button class="btn btn-success btn-sm">📊 Export Excel</button>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title" id="reportTableTitle">Revenue Report</div>
+        <div class="table-info" id="reportSummary"></div>
+      </div>
+      <div class="table-wrap"><table><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="page" id="page-notifications">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Notification Center</div>
+        <div class="page-subtitle">Stay updated with important alerts</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="markAllRead()">✓ Mark All Read</button>
+    </div>
+    <div class="settings-section">
+      <div class="notif-list" id="notifList"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Settings</div>
+        <div class="page-subtitle">Configure your business preferences</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">💾 Save Changes</button>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Business Information</div>
+      <div class="settings-section-sub">Your company details appear on invoices and receipts</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Company Name</label>
+          <input type="text" class="form-control" id="s_companyName" value="WiFiPro Networks Pvt Ltd">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GST Number</label>
+          <input type="text" class="form-control" id="s_gst" value="29AABCU9603R1ZJ">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Address</label>
+          <textarea class="form-control" id="s_address" rows="2">123, Tech Park, MG Road, Bengaluru - 560001</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="text" class="form-control" id="s_phone" value="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="s_email" value="support@wifipro.in">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Website</label>
+          <input type="text" class="form-control" id="s_website" value="www.wifipro.in">
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">System Settings</div>
+      <div class="settings-section-sub">Configure system behaviour and defaults</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Renewal Reminder (Days Before)</label>
+          <select class="form-control" id="s_reminder">
+            <option>3</option><option selected>7</option><option>10</option><option>14</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Currency</label>
+          <select class="form-control" id="s_currency">
+            <option selected>INR (₹)</option><option>USD ($)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Default Tax %</label>
+          <input type="number" class="form-control" id="s_tax" value="18">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Invoice Prefix</label>
+          <input type="text" class="form-control" id="s_invPrefix" value="INV-2024-">
+        </div>
+      </div>
+      <div class="settings-divider"></div>
+      <div class="toggle-wrap">
+        <div class="toggle-info">
+          <div class="toggle-title">Auto Expiry Notifications</div>
+          <div class="toggle-desc">Automatically flag customers before expiry</div>
+        </div>
+        <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-wrap">
+        <div class="toggle-info">
+          <div class="toggle-title">Auto Suspend on Expiry</div>
+          <div class="toggle-desc">Suspend accounts automatically after expiry</div>
+        </div>
+        <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">User Management</div>
+      <div class="settings-section-sub">Manage admin and operator accounts</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last Login</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><b>Admin User</b></td><td>admin@wifipro.in</td><td><span class="badge badge-active">Admin</span></td><td>Today, 9:30 AM</td><td><span class="badge badge-active">Active</span></td><td><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+            <tr><td>Ravi Kumar</td><td>ravi@wifipro.in</td><td><span class="badge badge-pending">Operator</span></td><td>Yesterday</td><td><span class="badge badge-active">Active</span></td><td><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+            <tr><td>Priya Singh</td><td>priya@wifipro.in</td><td><span class="badge badge-pending">Operator</span></td><td>2 days ago</td><td><span class="badge badge-active">Active</span></td><td><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn btn-primary btn-sm">+ Add User</button>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Coming Soon Features</div>
+      <div class="settings-section-sub">These features are in development</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:8px">
+        <div style="padding:14px;background:var(--gray-50);border-radius:var(--radius-sm);border:1px dashed var(--gray-300)">
+          <div style="font-size:20px;margin-bottom:6px">🔌</div>
+          <div style="font-size:13px;font-weight:600;color:var(--gray-700)">MikroTik Integration</div>
+          <div class="coming-soon-badge" style="margin-top:8px;font-size:10px">Coming Soon</div>
+        </div>
+        <div style="padding:14px;background:var(--gray-50);border-radius:var(--radius-sm);border:1px dashed var(--gray-300)">
+          <div style="font-size:20px;margin-bottom:6px">📱</div>
+          <div style="font-size:13px;font-weight:600;color:var(--gray-700)">Mobile App</div>
+          <div class="coming-soon-badge" style="margin-top:8px;font-size:10px">Coming Soon</div>
+        </div>
+        <div style="padding:14px;background:var(--gray-50);border-radius:var(--radius-sm);border:1px dashed var(--gray-300)">
+          <div style="font-size:20px;margin-bottom:6px">💳</div>
+          <div style="font-size:13px;font-weight:600;color:var(--gray-300)">Online Payments</div>
+          <div class="coming-soon-badge" style="margin-top:8px;font-size:10px">Coming Soon</div>
+        </div>
+        <div style="padding:14px;background:var(--gray-50);border-radius:var(--radius-sm);border:1px dashed var(--gray-300)">
+          <div style="font-size:20px;margin-bottom:6px">🎫</div>
+          <div style="font-size:13px;font-weight:600;color:var(--gray-700)">Support Tickets</div>
+          <div class="coming-soon-badge" style="margin-top:8px;font-size:10px">Coming Soon</div>
+        </div>
+        <div style="padding:14px;background:var(--gray-50);border-radius:var(--radius-sm);border:1px dashed var(--gray-300)">
+          <div style="font-size:20px;margin-bottom:6px">🌐</div>
+          <div style="font-size:13px;font-weight:600;color:var(--gray-700)">Customer Portal</div>
+          <div class="coming-soon-badge" style="margin-top:8px;font-size:10px">Coming Soon</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Add Customer -->
+<div class="modal-backdrop" id="addCustomerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Customer</div>
+      <button class="modal-close" onclick="closeModal('addCustomerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="form-control" id="c_name" placeholder="Customer full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mobile <span class="req">*</span></label>
+          <input type="tel" class="form-control" id="c_mobile" placeholder="+91 XXXXX XXXXX">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alternate Number</label>
+          <input type="tel" class="form-control" id="c_altMobile" placeholder="Optional">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="c_email" placeholder="email@example.com">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Address <span class="req">*</span></label>
+          <textarea class="form-control" id="c_address" rows="2" placeholder="Full address"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Area/Zone <span class="req">*</span></label>
+          <select class="form-control" id="c_area">
+            <option value="">Select Area</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Connection Type</label>
+          <select class="form-control" id="c_connType">
+            <option>Fiber</option><option>Wireless</option><option>Cable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" id="c_username" placeholder="PPPoE username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="text" class="form-control" id="c_password" placeholder="PPPoE password">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Router MAC</label>
+          <input type="text" class="form-control" id="c_mac" placeholder="AA:BB:CC:DD:EE:FF">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Installation Date</label>
+          <input type="date" class="form-control" id="c_installDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assign Plan</label>
+          <select class="form-control" id="c_plan">
+            <option value="">Select Plan (Optional)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addCustomerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCustomer()">Add Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Plan -->
+<div class="modal-backdrop" id="addPlanModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create Internet Plan</div>
+      <button class="modal-close" onclick="closeModal('addPlanModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Plan Name <span class="req">*</span></label>
+          <input type="text" class="form-control" id="p_name" placeholder="e.g. Premium 200 Mbps">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Speed (Mbps) <span class="req">*</span></label>
+          <input type="number" class="form-control" id="p_speed" placeholder="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration (Days) <span class="req">*</span></label>
+          <select class="form-control" id="p_duration">
+            <option value="30">30 Days (Monthly)</option>
+            <option value="90">90 Days (Quarterly)</option>
+            <option value="180">180 Days (Half-Yearly)</option>
+            <option value="365">365 Days (Yearly)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Base Price (₹) <span class="req">*</span></label>
+          <input type="number" class="form-control" id="p_price" placeholder="999" oninput="calcPlanTotal()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GST % <span class="req">*</span></label>
+          <input type="number" class="form-control" id="p_gst" placeholder="18" value="18" oninput="calcPlanTotal()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Final Amount (₹)</label>
+          <input type="text" class="form-control" id="p_final" readonly placeholder="Auto calculated" style="background:var(--gray-50)">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" id="p_desc" rows="2" placeholder="Plan features and details..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addPlanModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPlan()">Create Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Area -->
+<div class="modal-backdrop" id="addAreaModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">Add Service Area</div>
+      <button class="modal-close" onclick="closeModal('addAreaModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols-1">
+        <div class="form-group">
+          <label class="form-label">Area Name <span class="req">*</span></label>
+          <input type="text" class="form-control" id="a_name" placeholder="e.g. Area D">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <input type="text" class="form-control" id="a_desc" placeholder="Coverage description">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assigned Technician</label>
+          <input type="text" class="form-control" id="a_tech" placeholder="Technician name">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addAreaModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addArea()">Add Area</button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title">Payment Receipt</div>
+      <button class="modal-close" onclick="closeModal('receiptModal')">✕</button>
+    </div>
+    <div class="modal-body" id="receiptContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('receiptModal')">Close</button>
+      <button class="btn btn-primary" onclick="printReceipt()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  SAMPLE DATA
+// ═══════════════════════════════════════════════
+const today = new Date();
+function daysFromNow(n){const d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().split('T')[0]}
+function daysAgo(n){return daysFromNow(-n)}
+function fmtDate(s){if(!s)return'-';const d=new Date(s);return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function diffDays(a,b){return Math.round((new Date(a)-new Date(b))/(1000*60*60*24))}
+
+let areas = [
+  {id:'A1',name:'Area A',desc:'North Zone - Main Road',tech:'Suresh Kumar'},
+  {id:'A2',name:'Area B',desc:'South Zone - Lake View',tech:'Mohan Raj'},
+  {id:'A3',name:'Area C',desc:'East Zone - Industrial',tech:'Vikram Singh'},
+  {id:'A4',name:'Area D',desc:'West Zone - Residential',tech:'Arjun Nair'},
+];
+
+let plans = [
+  {id:'P1',name:'Basic 50 Mbps',speed:50,duration:30,price:423,gst:18,final:499,desc:'Perfect for light browsing and streaming',popular:false},
+  {id:'P2',name:'Standard 100 Mbps',speed:100,duration:30,price:677,gst:18,final:799,desc:'Great for HD streaming and work from home',popular:true},
+  {id:'P3',name:'Premium 200 Mbps',speed:200,duration:30,price:1016,gst:18,final:1199,desc:'Best for gaming and 4K streaming',popular:false},
+  {id:'P4',name:'Business 500 Mbps',speed:500,duration:30,price:2542,gst:18,final:2999,desc:'Dedicated business-grade connection',popular:false},
+  {id:'P5',name:'Value 50 Mbps (Quarterly)',speed:50,duration:90,price:1100,gst:18,final:1299,desc:'Save more with quarterly plan',popular:false},
+  {id:'P6',name:'Standard 100 Mbps (Half-Yearly)',speed:100,duration:180,price:3898,gst:18,final:4599,desc:'6-month plan with great savings',popular:false},
+];
+
+let customers = [
+  {id:'C001',name:'Rajesh Kumar',mobile:'9876543210',altMobile:'9123456789',email:'rajesh@gmail.com',address:'12/3, MG Road, Koramangala',area:'A1',mac:'AA:BB:CC:11:22:33',username:'rajesh.kumar',password:'rk@2024',connType:'Fiber',installDate:daysAgo(120),planId:'P2',status:'Active',expiryDate:daysFromNow(12),notes:'VIP customer'},
+  {id:'C002',name:'Priya Sharma',mobile:'9765432109',altMobile:'',email:'priya.sharma@yahoo.com',address:'45, Indiranagar, 100ft Road',area:'A2',mac:'BB:CC:DD:22:33:44',username:'priya.sharma',password:'ps@2024',connType:'Fiber',installDate:daysAgo(90),planId:'P3',status:'Active',expiryDate:daysFromNow(5),notes:''},
+  {id:'C003',name:'Amit Patel',mobile:'9654321098',altMobile:'8765432109',email:'amit.patel@hotmail.com',address:'78, JP Nagar, 6th Phase',area:'A1',mac:'CC:DD:EE:33:44:55',username:'amit.patel',password:'ap@2024',connType:'Wireless',installDate:daysAgo(200),planId:'P1',status:'Expired',expiryDate:daysAgo(8),notes:'Renewal pending'},
+  {id:'C004',name:'Sunita Reddy',mobile:'9543210987',altMobile:'',email:'sunita.r@gmail.com',address:'23, Whitefield, ITPL Road',area:'A3',mac:'DD:EE:FF:44:55:66',username:'sunita.reddy',password:'sr@2024',connType:'Fiber',installDate:daysAgo(60),planId:'P2',status:'Active',expiryDate:daysFromNow(18),notes:''},
+  {id:'C005',name:'Vikram Singh',mobile:'9432109876',altMobile:'9321098765',email:'vikram.s@outlook.com',address:'56, Electronic City, Phase 1',area:'A4',mac:'EE:FF:AA:55:66:77',username:'vikram.singh',password:'vs@2024',connType:'Cable',installDate:daysAgo(300),planId:'P4',status:'Active',expiryDate:daysFromNow(25),notes:'Business account'},
+  {id:'C006',name:'Meena Krishnan',mobile:'9321098765',altMobile:'',email:'meena.k@gmail.com',address:'89, BTM Layout, 2nd Stage',area:'A2',mac:'FF:AA:BB:66:77:88',username:'meena.krishnan',password:'mk@2024',connType:'Fiber',installDate:daysAgo(45),planId:'P2',status:'Active',expiryDate:daysFromNow(3),notes:''},
+  {id:'C007',name:'Arjun Nair',mobile:'9210987654',altMobile:'',email:'arjun.n@gmail.com',address:'34, Marathahalli, Outer Ring Road',area:'A3',mac:'AA:CC:EE:77:88:99',username:'arjun.nair',password:'an@2024',connType:'Fiber',installDate:daysAgo(180),planId:'P3',status:'Suspended',expiryDate:daysAgo(15),notes:'Payment due'},
+  {id:'C008',name:'Deepa Iyer',mobile:'9109876543',altMobile:'9098765432',email:'deepa.iyer@yahoo.com',address:'67, Jayanagar, 4th Block',area:'A1',mac:'BB:DD:FF:88:99:AA',username:'deepa.iyer',password:'di@2024',connType:'Wireless',installDate:daysAgo(30),planId:'P1',status:'Active',expiryDate:daysFromNow(8),notes:'New customer'},
+  {id:'C009',name:'Suresh Babu',mobile:'9098765432',altMobile:'',email:'suresh.b@gmail.com',address:'12, Malleshwaram, 15th Cross',area:'A4',mac:'CC:EE:AA:99:BB:CC',username:'suresh.babu',password:'sb@2024',connType:'Fiber',installDate:daysAgo(250),planId:'P2',status:'Expired',expiryDate:daysAgo(5),notes:'Called twice'},
+  {id:'C010',name:'Kavitha Menon',mobile:'8987654321',altMobile:'8876543210',email:'kavitha.m@gmail.com',address:'45, HSR Layout, Sector 2',area:'A2',mac:'DD:FF:BB:AA:CC:DD',username:'kavitha.menon',password:'km@2024',connType:'Fiber',installDate:daysAgo(10),planId:'P3',status:'Pending Installation',expiryDate:'',notes:''},
+  {id:'C011',name:'Ravi Shankar',mobile:'8876543210',altMobile:'',email:'ravi.s@gmail.com',address:'78, Banashankari, 3rd Stage',area:'A3',mac:'EE:AA:CC:BB:DD:EE',username:'ravi.shankar',password:'rs@2024',connType:'Wireless',installDate:daysAgo(400),planId:'P4',status:'Active',expiryDate:daysFromNow(20),notes:'Long-term customer'},
+  {id:'C012',name:'Lakshmi Devi',mobile:'8765432109',altMobile:'8654321098',email:'lakshmi.d@yahoo.com',address:'90, Rajajinagar, 6th Block',area:'A1',mac:'FF:BB:DD:CC:EE:FF',username:'lakshmi.devi',password:'ld@2024',connType:'Fiber',installDate:daysAgo(75),planId:'P1',status:'Active',expiryDate:daysFromNow(6),notes:''},
+  {id:'C013',name:'Manohar Lal',mobile:'8654321098',altMobile:'',email:'manohar.l@gmail.com',address:'23, Yelahanka, New Town',area:'A4',mac:'AA:DD:FF:DD:FF:AA',username:'manohar.lal',password:'ml@2024',connType:'Cable',installDate:daysAgo(150),planId:'P2',status:'Expired',expiryDate:daysAgo(12),notes:''},
+  {id:'C014',name:'Ananya Gupta',mobile:'8543210987',altMobile:'8432109876',email:'ananya.g@gmail.com',address:'56, Hebbal, Outer Ring Road',area:'A2',mac:'BB:EE:AA:EE:AA:BB',username:'ananya.gupta',password:'ag@2024',connType:'Fiber',installDate:daysAgo(20),planId:'P3',status:'Active',expiryDate:daysFromNow(15),notes:'Student'},
+  {id:'C015',name:'Prakash Rao',mobile:'8432109876',altMobile:'',email:'prakash.r@gmail.com',address:'89, Bellandur, Tech Park Road',area:'A3',mac:'CC:FF:BB:FF:BB:CC',username:'prakash.rao',password:'pr@2024',connType:'Fiber',installDate:daysAgo(5),planId:'P4',status:'Pending Installation',expiryDate:'',notes:'Corporate'},
+];
+
+let recharges = [
+  {id:'R001',custId:'C001',planId:'P2',date:daysAgo(18),startDate:daysAgo(18),expiryDate:daysFromNow(12),payMode:'UPI',amount:799,invoiceNo:'INV-2024-001',status:'Paid'},
+  {id:'R002',custId:'C002',planId:'P3',date:daysAgo(25),startDate:daysAgo(25),expiryDate:daysFromNow(5),payMode:'Cash',amount:1199,invoiceNo:'INV-2024-002',status:'Paid'},
+  {id:'R003',custId:'C004',planId:'P2',date:daysAgo(12),startDate:daysAgo(12),expiryDate:daysFromNow(18),payMode:'Bank Transfer',amount:799,invoiceNo:'INV-2024-003',status:'Paid'},
+  {id:'R004',custId:'C005',planId:'P4',date:daysAgo(5),startDate:daysAgo(5),expiryDate:daysFromNow(25),payMode:'Card',amount:2999,invoiceNo:'INV-2024-004',status:'Paid'},
+  {id:'R005',custId:'C006',planId:'P2',date:daysAgo(27),startDate:daysAgo(27),expiryDate:daysFromNow(3),payMode:'UPI',amount:799,invoiceNo:'INV-2024-005',status:'Paid'},
+  {id:'R006',custId:'C008',planId:'P1',date:daysAgo(22),startDate:daysAgo(22),expiryDate:daysFromNow(8),payMode:'Cash',amount:499,invoiceNo:'INV-2024-006',status:'Paid'},
+  {id:'R007',custId:'C011',planId:'P4',date:daysAgo(10),startDate:daysAgo(10),expiryDate:daysFromNow(20),payMode:'UPI',amount:2999,invoiceNo:'INV-2024-007',status:'Paid'},
+  {id:'R008',custId:'C014',planId:'P3',date:daysAgo(15),startDate:daysAgo(15),expiryDate:daysFromNow(15),payMode:'Bank Transfer',amount:1199,invoiceNo:'INV-2024-008',status:'Paid'},
+  {id:'R009',custId:'C012',planId:'P1',date:daysAgo(24),startDate:daysAgo(24),expiryDate:daysFromNow(6),payMode:'Cash',amount:499,invoiceNo:'INV-2024-009',status:'Paid'},
+  {id:'R010',custId:'C003',planId:'P1',date:daysAgo(38),startDate:daysAgo(38),expiryDate:daysAgo(8),payMode:'Cash',amount:499,invoiceNo:'INV-2024-010',status:'Paid'},
+  {id:'R011',custId:'C009',planId:'P2',date:daysAgo(35),startDate:daysAgo(35),expiryDate:daysAgo(5),payMode:'UPI',amount:799,invoiceNo:'INV-2024-011',status:'Paid'},
+  {id:'R012',custId:'C013',planId:'P2',date:daysAgo(42),startDate:daysAgo(42),expiryDate:daysAgo(12),payMode:'Cash',amount:799,invoiceNo:'INV-2024-012',status:'Paid'},
+];
+
+let dues = [
+  {custId:'C003',amountDue:499,dueSince:daysAgo(8),lastRecharge:daysAgo(38)},
+  {custId:'C007',amountDue:1199,dueSince:daysAgo(15),lastRecharge:daysAgo(45)},
+  {custId:'C009',amountDue:799,dueSince:daysAgo(5),lastRecharge:daysAgo(35)},
+  {custId:'C013',amountDue:799,dueSince:daysAgo(12),lastRecharge:daysAgo(42)},
+];
+
+let notifications = [
+  {id:'N1',type:'warning',icon:'⚠️',title:'5 Plans Expiring Soon',msg:'Customers: Meena Krishnan, Priya Sharma, and 3 others expire within 7 days.',time:'10 min ago',read:false,color:'#fef3c7'},
+  {id:'N2',type:'success',icon:'✅',title:'Recharge Successful',msg:'Vikram Singh - Business 500 Mbps plan recharged for ₹2,999 via Card.',time:'2 hours ago',read:false,color:'#dcfce7'},
+  {id:'N3',type:'info',icon:'👤',title:'New Customer Added',msg:'Kavitha Menon registered. Pending installation in Area B.',time:'5 hours ago',read:false,color:'#dbeafe'},
+  {id:'N4',type:'danger',icon:'🔴',title:'Overdue Payment Alert',msg:'Arjun Nair has an outstanding due of ₹1,199 for 15 days.',time:'1 day ago',read:false,color:'#fee2e2'},
+  {id:'N5',type:'info',icon:'📋',title:'Plan Expired',msg:'Manohar Lal - Standard 100 Mbps plan expired 12 days ago. Action required.',time:'1 day ago',read:false,color:'#dbeafe'},
+  {id:'N6',type:'success',icon:'💰',title:'Payment Received',msg:'Ananya Gupta - ₹1,199 received via Bank Transfer.',time:'2 days ago',read:true,color:'#dcfce7'},
+  {id:'N7',type:'info',icon:'🔄',title:'Recharge Processed',msg:'Deepa Iyer - Basic 50 Mbps renewed for ₹499.',time:'3 days ago',read:true,color:'#dbeafe'},
+  {id:'N8',type:'success',icon:'👤',title:'New Customer Added',msg:'Prakash Rao registered. Fiber connection - Pending installation.',time:'5 days ago',read:true,color:'#dcfce7'},
+];
+
+let currentPage = 'dashboard';
+let currentCustomerId = null;
+let custCurrentPage = 1;
+let custPageSize = 10;
+let billCurrentPage = 1;
+let billPageSize = 10;
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+const pageTitles = {
+  dashboard:'Dashboard', customers:'Customers', profile:'Customer Profile',
+  plans:'Internet Plans', recharge:'Recharge', renewal:'Renewals',
+  billing:'Billing & Payments', dues:'Due Management', areas:'Areas & Zones',
+  reports:'Reports', notifications:'Notifications', settings:'Settings'
+};
+
+function navigate(page, id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el = document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'"))n.classList.add('active')});
+  document.getElementById('headerTitle').textContent = pageTitles[page]||page;
+  currentPage = page;
+  if(id) currentCustomerId = id;
+  closeSidebar();
+  const renderers = {
+    dashboard: renderDashboard,
+    customers: renderCustomers,
+    profile: ()=>renderProfile(currentCustomerId),
+    plans: renderPlans,
+    recharge: renderRecharge,
+    renewal: renderRenewal,
+    billing: renderBilling,
+    dues: renderDues,
+    areas: renderAreas,
+    reports: renderReport,
+    notifications: renderNotifications,
+  };
+  if(renderers[page]) renderers[page]();
+  updateBadges();
+  window.scrollTo(0,0);
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function updateBadges(){
+  const expiring = customers.filter(c=>c.expiryDate&&diffDays(c.expiryDate,today)<=7&&diffDays(c.expiryDate,today)>=0).length;
+  document.getElementById('renewal-badge').textContent = expiring;
+  document.getElementById('dues-badge').textContent = dues.length;
+  document.getElementById('notif-badge').textContent = notifications.filter(n=>!n.read).length;
+}
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function getPlan(id){return plans.find(p=>p.id===id)||{name:'N/A',speed:0,final:0,duration:0}}
+function getCust(id){return customers.find(c=>c.id===id)||{name:'Unknown'}}
+function getArea(id){return areas.find(a=>a.id===id)||{name:'Unknown'}}
+function statusBadge(s){const m={'Active':'badge-active','Expired':'badge-expired','Suspended':'badge-suspended','Pending Installation':'badge-pending','Paid':'badge-paid','Unpaid':'badge-unpaid'};return`<span class="badge ${m[s]||'badge-pending'}">${s}</span>`}
+function daysLeftBadge(d){
+  const left=diffDays(d,today);
+  if(left<0)return`<span style="color:var(--danger);font-weight:700">${Math.abs(left)}d ago</span>`;
+  if(left<=3)return`<span style="color:var(--danger);font-weight:700">${left}d</span>`;
+  if(left<=7)return`<span style="color:var(--warning);font-weight:700">${left}d</span>`;
+  return`<span style="color:var(--success);font-weight:600">${left}d</span>`;
+}
+function fmtCur(n){return'₹'+Number(n).toLocaleString('en-IN')}
+function genId(prefix,arr){return prefix+(arr.length+1).toString().padStart(3,'0')}
+
+// ═══════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════
+function renderDashboard(){
+  document.getElementById('dash-date').textContent = today.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const active=customers.filter(c=>c.status==='Active').length;
+  const expired=customers.filter(c=>c.status==='Expired').length;
+  const expiring7=customers.filter(c=>c.expiryDate&&diffDays(c.expiryDate,today)<=7&&diffDays(c.expiryDate,today)>=0).length;
+  const monthRev=recharges.filter(r=>{const d=new Date(r.date);return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()}).reduce((s,r)=>s+r.amount,0);
+  const totalDues=dues.reduce((s,d)=>s+d.amountDue,0);
+  const kpis=[
+    {label:'Total Customers',value:customers.length,sub:'↑ 3 this month',cls:'blue',icon:'👥',updown:'up'},
+    {label:'Active Customers',value:active,sub:`${Math.round(active/customers.length*100)}% of total`,cls:'green',icon:'✅',updown:'up'},
+    {label:'Expired Plans',value:expired,sub:'Action needed',cls:'red',icon:'⚠️',updown:'down'},
+    {label:'Expiring in 7 Days',value:expiring7,sub:'Send reminders',cls:'yellow',icon:'🔄',updown:'down'},
+    {label:'Monthly Revenue',value:fmtCur(monthRev),sub:'↑ 12% vs last month',cls:'purple',icon:'💰',updown:'up'},
+    {label:'Pending Dues',value:fmtCur(totalDues),sub:`${dues.length} customers`,cls:'cyan',icon:'📋',updown:'down'},
+    {label:'Total Plans',value:plans.length,sub:'All active plans',cls:'blue',icon:'📦',updown:'up'},
+  ];
+  document.getElementById('kpiGrid').innerHTML=kpis.map(k=>`
+    <div class="kpi-card ${k.cls}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub"><span class="${k.updown}">${k.sub}</span></div>
+      <div class="kpi-icon">${k.icon}</div>
+    </div>`).join('');
+
+  // Activity feed
+  const activities=[
+    {icon:'👤',color:'#dbeafe',title:'New Customer: Kavitha Menon',desc:'Area B • Fiber Connection • Premium plan assigned',time:'5 hours ago'},
+    {icon:'⚡',color:'#dcfce7',title:'Recharge: Vikram Singh',desc:'Business 500 Mbps • ₹2,999 via Card',time:'Today'},
+    {icon:'💰',color:'#dcfce7',title:'Payment Received: Ananya Gupta',desc:'₹1,199 via Bank Transfer • INV-2024-008',time:'Yesterday'},
+    {icon:'⚠️',color:'#fee2e2',title:'Plan Expired: Manohar Lal',desc:'Standard 100 Mbps • Area D',time:'12 days ago'},
+    {icon:'🔄',color:'#fef3c7',title:'Renewal Reminder Sent: Priya Sharma',desc:'Expires in 5 days • Premium 200 Mbps',time:'Today'},
+  ];
+  document.getElementById('activityFeed').innerHTML=activities.map(a=>`
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${a.color}">${a.icon}</div>
+      <div class="activity-content">
+        <div class="activity-title">${a.title}</div>
+        <div class="activity-desc">${a.desc}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>
+    </div>`).join('');
+
+  // Expiring soon table
+  const expSoon=customers.filter(c=>c.expiryDate&&diffDays(c.expiryDate,today)<=7&&diffDays(c.expiryDate,today)>=0).sort((a,b)=>new Date(a.expiryDate)-new Date(b.expiryDate));
+  document.querySelector('#expiringSoonTable tbody').innerHTML=expSoon.length?expSoon.map(c=>`
+    <tr>
+      <td><b>${c.name}</b><br><small style="color:var(--gray-400)">${c.mobile}</small></td>
+      <td>${getPlan(c.planId).name}</td>
+      <td>${fmtDate(c.expiryDate)}</td>
+      <td>${daysLeftBadge(c.expiryDate)}</td>
+      <td><button class="btn btn-warning btn-sm" onclick="navigate('recharge');setTimeout(()=>{document.getElementById('rcCustomer').value='${c.id}';onRcCustomerChange()},100)">⚡ Renew</button></td>
+    </tr>`).join(''):`<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray-400)">No customers expiring in next 7 days</td></tr>`;
+
+  renderCharts();
+}
+
+// ── NATIVE CANVAS CHARTS ──────────────────────
+function drawBar(canvasId, labels, data, colors){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  canvas.width=canvas.offsetWidth||canvas.parentElement.offsetWidth||400;
+  canvas.height=220;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const W=canvas.width,H=canvas.height;
+  const pad={top:20,right:16,bottom:48,left:56};
+  const cw=W-pad.left-pad.right,ch=H-pad.top-pad.bottom;
+  const max=Math.max(...data,1);
+  const step=Math.ceil(max/4/1000)*1000||Math.ceil(max/4);
+  const yMax=step*5;
+  // grid + y-axis
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;ctx.fillStyle='#9ca3af';ctx.font='11px system-ui,sans-serif';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){
+    const y=pad.top+ch-(ch*i/4);
+    ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+cw,y);ctx.stroke();
+    const val=Math.round(yMax*i/4);
+    ctx.fillText(val>=1000?'₹'+(val/1000)+'k':'₹'+val,pad.left-4,y+4);
+  }
+  // bars
+  const bw=Math.max(8,Math.min(40,cw/labels.length*0.55));
+  const gap=(cw-bw*labels.length)/(labels.length+1);
+  labels.forEach((lbl,i)=>{
+    const x=pad.left+gap*(i+1)+bw*i;
+    const bh=Math.max(2,data[i]/yMax*ch);
+    const y=pad.top+ch-bh;
+    const c=Array.isArray(colors)?colors[i%colors.length]:colors;
+    // gradient
+    const grad=ctx.createLinearGradient(0,y,0,y+bh);
+    grad.addColorStop(0,c);grad.addColorStop(1,c+'88');
+    ctx.fillStyle=grad;
+    const r=4;
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+bw-r,y);ctx.quadraticCurveTo(x+bw,y,x+bw,y+r);
+    ctx.lineTo(x+bw,y+bh);ctx.lineTo(x,y+bh);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();ctx.fill();
+    // value on top
+    if(data[i]>0){ctx.fillStyle='#374151';ctx.textAlign='center';ctx.font='10px system-ui';
+      ctx.fillText(data[i]>=1000?'₹'+(data[i]/1000).toFixed(1)+'k':data[i],x+bw/2,y-4);}
+    // label
+    ctx.fillStyle='#6b7280';ctx.textAlign='center';ctx.font='11px system-ui';
+    ctx.fillText(lbl,x+bw/2,H-10);
+  });
+}
+
+function drawDoughnut(canvasId, labels, data, colors){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  canvas.width=canvas.offsetWidth||canvas.parentElement.offsetWidth||300;
+  canvas.height=220;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const W=canvas.width,H=canvas.height;
+  const total=data.reduce((a,b)=>a+b,0)||1;
+  const cx=W/2-40,cy=H/2-10,r=Math.min(cx,cy)-16,inner=r*0.55;
+  let angle=-Math.PI/2;
+  data.forEach((v,i)=>{
+    const sweep=2*Math.PI*v/total;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sweep);ctx.closePath();
+    ctx.fillStyle=colors[i];ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,inner,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();
+    angle+=sweep;
+  });
+  // center text
+  ctx.fillStyle='#1f2937';ctx.font='bold 16px system-ui';ctx.textAlign='center';
+  ctx.fillText(data.reduce((a,b)=>a+b,0),cx,cy+2);
+  ctx.fillStyle='#6b7280';ctx.font='11px system-ui';ctx.fillText('total',cx,cy+16);
+  // legend
+  const lx=W-90,ly=40;
+  labels.forEach((lbl,i)=>{
+    const y=ly+i*26;
+    ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(lx+8,y,6,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle='#374151';ctx.textAlign='left';ctx.font='11px system-ui';
+    ctx.fillText(lbl+' ('+data[i]+')',lx+18,y+4);
+  });
+}
+
+function renderCharts(){
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const curM=today.getMonth();
+  const revLabels=[],revData=[];
+  for(let i=5;i>=0;i--){const m=(curM-i+12)%12;revLabels.push(months[m]);revData.push(8000+Math.round((i*3117+7)%5000));}
+  revData[5]=recharges.filter(r=>{const d=new Date(r.date);return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()}).reduce((s,r)=>s+r.amount,0)||12450;
+  setTimeout(()=>{
+    drawBar('revenueChart',revLabels,revData,'#2563eb');
+    const active=customers.filter(c=>c.status==='Active').length;
+    const expired=customers.filter(c=>c.status==='Expired').length;
+    const suspended=customers.filter(c=>c.status==='Suspended').length;
+    const pending=customers.filter(c=>c.status==='Pending Installation').length;
+    drawDoughnut('statusChart',['Active','Expired','Suspended','Pending'],[active,expired,suspended,pending],['#16a34a','#dc2626','#d97706','#4338ca']);
+    const planCounts=plans.map(p=>customers.filter(c=>c.planId===p.id).length);
+    const planLabels=plans.map(p=>p.name.split(' ').slice(0,2).join(' '));
+    drawBar('plansChart',planLabels,planCounts,['#2563eb','#7c3aed','#16a34a','#d97706','#0891b2','#dc2626']);
+    const ncLabels=[],ncData=[];
+    for(let i=5;i>=0;i--){const m=(curM-i+12)%12;ncLabels.push(months[m]);ncData.push(1+(i*2+3)%4);}
+    drawBar('newCustChart',ncLabels,ncData,'#7c3aed');
+  },50);
+}
+
+// ═══════════════════════════════════════════════
+//  CUSTOMERS
+// ═══════════════════════════════════════════════
+function renderCustomers(){
+  const search=(document.getElementById('custSearch')||{}).value||'';
+  const statusF=(document.getElementById('custStatusFilter')||{}).value||'';
+  const areaF=(document.getElementById('custAreaFilter')||{}).value||'';
+  // populate area filter
+  const areaEl=document.getElementById('custAreaFilter');
+  if(areaEl&&areaEl.options.length<=1){areas.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.name;areaEl.appendChild(o)});}
+  let filtered=customers.filter(c=>{
+    const matchS=!search||c.name.toLowerCase().includes(search.toLowerCase())||c.mobile.includes(search)||c.id.includes(search);
+    const matchSt=!statusF||c.status===statusF;
+    const matchA=!areaF||c.area===areaF;
+    return matchS&&matchSt&&matchA;
+  });
+  const total=filtered.length;
+  const start=(custCurrentPage-1)*custPageSize;
+  const page=filtered.slice(start,start+custPageSize);
+  document.getElementById('customerTableBody').innerHTML=page.map(c=>`
+    <tr>
+      <td><a href="#" onclick="navigate('profile','${c.id}');return false" style="color:var(--primary);font-weight:700">${c.name}</a><br><small style="color:var(--gray-400)">${c.id}</small></td>
+      <td>${c.mobile}</td>
+      <td>${getArea(c.area).name}</td>
+      <td>${getPlan(c.planId).name}</td>
+      <td>${c.expiryDate?fmtDate(c.expiryDate)+' '+daysLeftBadge(c.expiryDate):'-'}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm btn-icon" title="View" onclick="navigate('profile','${c.id}')">👁</button>
+        <button class="btn btn-warning btn-sm btn-icon" title="Recharge" onclick="navigate('recharge');setTimeout(()=>{document.getElementById('rcCustomer').value='${c.id}';onRcCustomerChange()},100)">⚡</button>
+        <button class="btn btn-danger btn-sm btn-icon" title="Delete" onclick="deleteCustomer('${c.id}')">🗑</button>
+      </td>
+    </tr>`).join('');
+  document.getElementById('custTableInfo').textContent=`Showing ${start+1}-${Math.min(start+custPageSize,total)} of ${total} customers`;
+  renderPagination('custPagination',Math.ceil(total/custPageSize),custCurrentPage,p=>{custCurrentPage=p;renderCustomers()});
+}
+
+function deleteCustomer(id){
+  if(!confirm('Delete this customer? This action cannot be undone.'))return;
+  customers=customers.filter(c=>c.id!==id);
+  showToast('Customer deleted','success');
+  renderCustomers();
+  updateBadges();
+}
+
+// ═══════════════════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════════════════
+function renderProfile(id){
+  const c=getCust(id);
+  if(!c||!c.id){document.getElementById('profileContent').innerHTML='<p>Customer not found.</p>';return;}
+  const plan=getPlan(c.planId);
+  const custRecharges=recharges.filter(r=>r.custId===id).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const initials=c.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const left=c.expiryDate?diffDays(c.expiryDate,today):null;
+  document.getElementById('profileContent').innerHTML=`
+    <div class="profile-hero">
+      <div class="profile-avatar">${initials}</div>
+      <div class="profile-name">${c.name}</div>
+      <div class="profile-id">${c.id} &bull; ${c.connType}</div>
+      <div class="profile-meta">
+        <div class="profile-meta-item">📱 ${c.mobile}</div>
+        <div class="profile-meta-item">📍 ${getArea(c.area).name}</div>
+        ${c.email?`<div class="profile-meta-item">✉️ ${c.email}</div>`:''}
+        <div class="profile-meta-item">${statusBadge(c.status)}</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-card">
+        <div class="detail-card-title">Personal Details</div>
+        <div class="detail-row"><span class="detail-key">Mobile</span><span class="detail-val">${c.mobile}</span></div>
+        ${c.altMobile?`<div class="detail-row"><span class="detail-key">Alternate</span><span class="detail-val">${c.altMobile}</span></div>`:''}
+        <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">${c.email||'-'}</span></div>
+        <div class="detail-row"><span class="detail-key">Address</span><span class="detail-val" style="text-align:right;max-width:160px;font-size:12px">${c.address}</span></div>
+        <div class="detail-row"><span class="detail-key">Installed</span><span class="detail-val">${fmtDate(c.installDate)}</span></div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-title">Connection Details</div>
+        <div class="detail-row"><span class="detail-key">Username</span><span class="detail-val">${c.username||'-'}</span></div>
+        <div class="detail-row"><span class="detail-key">Password</span><span class="detail-val">${c.password||'-'}</span></div>
+        <div class="detail-row"><span class="detail-key">MAC Address</span><span class="detail-val" style="font-size:11px">${c.mac||'-'}</span></div>
+        <div class="detail-row"><span class="detail-key">Type</span><span class="detail-val">${c.connType}</span></div>
+        <div class="detail-row"><span class="detail-key">Area</span><span class="detail-val">${getArea(c.area).name}</span></div>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-title">Current Plan</div>
+        <div class="detail-row"><span class="detail-key">Plan</span><span class="detail-val">${plan.name}</span></div>
+        <div class="detail-row"><span class="detail-key">Speed</span><span class="detail-val">${plan.speed} Mbps</span></div>
+        <div class="detail-row"><span class="detail-key">Price</span><span class="detail-val">${fmtCur(plan.final)}</span></div>
+        <div class="detail-row"><span class="detail-key">Expiry</span><span class="detail-val">${c.expiryDate?fmtDate(c.expiryDate):'-'}</span></div>
+        <div class="detail-row"><span class="detail-key">Days Left</span><span class="detail-val">${left!==null?daysLeftBadge(c.expiryDate):'-'}</span></div>
+      </div>
+      ${c.notes?`<div class="detail-card"><div class="detail-card-title">Notes</div><p style="font-size:13px;color:var(--gray-600)">${c.notes}</p></div>`:''}
+    </div>
+    <div class="table-card">
+      <div class="table-header"><div class="table-header-title">Recharge History (${custRecharges.length})</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Invoice</th><th>Plan</th><th>Date</th><th>Expiry</th><th>Mode</th><th>Amount</th><th>Receipt</th></tr></thead>
+          <tbody>${custRecharges.length?custRecharges.map(r=>`
+            <tr>
+              <td><b>${r.invoiceNo}</b></td>
+              <td>${getPlan(r.planId).name}</td>
+              <td>${fmtDate(r.date)}</td>
+              <td>${fmtDate(r.expiryDate)}</td>
+              <td>${r.payMode}</td>
+              <td><b>${fmtCur(r.amount)}</b></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="showReceipt('${r.id}')">🧾</button></td>
+            </tr>`).join(''):`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--gray-400)">No recharges yet</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function openRechargeForCustomer(){
+  navigate('recharge');
+  setTimeout(()=>{
+    const el=document.getElementById('rcCustomer');
+    if(el&&currentCustomerId){el.value=currentCustomerId;onRcCustomerChange();}
+  },100);
+}
+
+// ═══════════════════════════════════════════════
+//  PLANS
+// ═══════════════════════════════════════════════
+function renderPlans(){
+  document.getElementById('planGrid').innerHTML=plans.map(p=>`
+    <div class="plan-card ${p.popular?'popular':''}">
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-speed">${p.speed}<span> Mbps</span></div>
+      <div class="plan-price">${fmtCur(p.final)}</div>
+      <div class="plan-duration">${p.duration} Days &bull; GST ${p.gst}%</div>
+      <ul class="plan-features">
+        <li>Up to ${p.speed} Mbps Speed</li>
+        <li>Unlimited Data</li>
+        <li>${p.desc}</li>
+        <li>${customers.filter(c=>c.planId===p.id).length} Subscribers</li>
+      </ul>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-outline btn-sm" onclick="deletePlan('${p.id}')">🗑 Delete</button>
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="navigate('recharge')">Assign</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('plansTableBody').innerHTML=plans.map(p=>`
+    <tr>
+      <td><b>${p.name}</b></td>
+      <td>${p.speed} Mbps</td>
+      <td>${p.duration} Days</td>
+      <td>${fmtCur(p.price)}</td>
+      <td>${p.gst}%</td>
+      <td><b>${fmtCur(p.final)}</b></td>
+      <td>${customers.filter(c=>c.planId===p.id).length}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deletePlan('${p.id}')">Delete</button></td>
+    </tr>`).join('');
+}
+
+function deletePlan(id){
+  if(customers.some(c=>c.planId===id)){showToast('Cannot delete: customers are on this plan','error');return;}
+  if(!confirm('Delete this plan?'))return;
+  plans=plans.filter(p=>p.id!==id);
+  showToast('Plan deleted','success');
+  renderPlans();
+}
+
+function calcPlanTotal(){
+  const price=parseFloat(document.getElementById('p_price').value)||0;
+  const gst=parseFloat(document.getElementById('p_gst').value)||0;
+  document.getElementById('p_final').value=price?(price+price*gst/100).toFixed(2):'';
+}
+
+function addPlan(){
+  const name=document.getElementById('p_name').value.trim();
+  const speed=parseInt(document.getElementById('p_speed').value);
+  const dur=parseInt(document.getElementById('p_duration').value);
+  const price=parseFloat(document.getElementById('p_price').value);
+  const gst=parseFloat(document.getElementById('p_gst').value)||0;
+  if(!name||!speed||!price){showToast('Fill required fields','error');return;}
+  const final=price+price*gst/100;
+  plans.push({id:genId('P',plans),name,speed,duration:dur,price:Math.round(price),gst,final:Math.round(final),desc:document.getElementById('p_desc').value,popular:false});
+  closeModal('addPlanModal');
+  showToast('Plan created successfully','success');
+  renderPlans();
+  ['p_name','p_speed','p_price','p_gst','p_final','p_desc'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ═══════════════════════════════════════════════
+//  RECHARGE
+// ═══════════════════════════════════════════════
+function renderRecharge(){
+  const rcCust=document.getElementById('rcCustomer');
+  if(rcCust){
+    const cur=rcCust.value;
+    rcCust.innerHTML='<option value="">Select Customer...</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.mobile}</option>`).join('');
+    if(cur)rcCust.value=cur;
+  }
+  const rcPlan=document.getElementById('rcPlan');
+  if(rcPlan){
+    rcPlan.innerHTML='<option value="">Select Plan...</option>'+plans.map(p=>`<option value="${p.id}">${p.name} - ${fmtCur(p.final)}</option>`).join('');
+  }
+  const today2=new Date().toISOString().split('T')[0];
+  document.getElementById('rcStartDate').value=today2;
+  renderRecentRecharges();
+}
+
+function onRcCustomerChange(){
+  const id=document.getElementById('rcCustomer').value;
+  const wrap=document.getElementById('rcCurrentPlanWrap');
+  if(!id){wrap.style.display='none';return;}
+  const c=getCust(id);
+  const p=getPlan(c.planId);
+  wrap.style.display='block';
+  document.getElementById('rcCurrentPlan').innerHTML=`<b>${p.name}</b> — Expires: ${c.expiryDate?fmtDate(c.expiryDate):'N/A'} ${c.expiryDate?daysLeftBadge(c.expiryDate):''}`;
+}
+
+function onRcPlanChange(){
+  const id=document.getElementById('rcPlan').value;
+  if(!id){document.getElementById('rcSummaryContent').innerHTML='';return;}
+  const p=getPlan(id);
+  document.getElementById('rcAmount').value=p.final;
+  document.getElementById('rcSummaryContent').innerHTML=`
+    <div class="detail-row"><span class="detail-key">Plan</span><span class="detail-val">${p.name}</span></div>
+    <div class="detail-row"><span class="detail-key">Speed</span><span class="detail-val">${p.speed} Mbps</span></div>
+    <div class="detail-row"><span class="detail-key">Duration</span><span class="detail-val">${p.duration} Days</span></div>
+    <div class="detail-row"><span class="detail-key">Base Price</span><span class="detail-val">${fmtCur(p.price)}</span></div>
+    <div class="detail-row"><span class="detail-key">GST (${p.gst}%)</span><span class="detail-val">${fmtCur(Math.round(p.price*p.gst/100))}</span></div>
+    <div class="detail-row" style="font-weight:700"><span class="detail-key">Total</span><span class="detail-val" style="color:var(--primary);font-size:16px">${fmtCur(p.final)}</span></div>`;
+  calcExpiry();
+}
+
+function calcExpiry(){
+  const planId=document.getElementById('rcPlan').value;
+  const startVal=document.getElementById('rcStartDate').value;
+  if(!planId||!startVal)return;
+  const p=getPlan(planId);
+  const start=new Date(startVal);
+  start.setDate(start.getDate()+p.duration);
+  document.getElementById('rcExpiryDate').value=start.toISOString().split('T')[0];
+}
+
+function processRecharge(){
+  const custId=document.getElementById('rcCustomer').value;
+  const planId=document.getElementById('rcPlan').value;
+  const startDate=document.getElementById('rcStartDate').value;
+  const payMode=document.getElementById('rcPayMode').value;
+  const amount=parseFloat(document.getElementById('rcAmount').value);
+  if(!custId||!planId||!startDate||!amount){showToast('Please fill all required fields','error');return;}
+  const expiryDate=document.getElementById('rcExpiryDate').value;
+  const invNo='INV-2024-'+String(recharges.length+1).padStart(3,'0');
+  const newR={id:genId('R',recharges),custId,planId,date:startDate,startDate,expiryDate,payMode,amount,invoiceNo:invNo,status:'Paid'};
+  recharges.push(newR);
+  const cidx=customers.findIndex(c=>c.id===custId);
+  if(cidx>-1){customers[cidx].planId=planId;customers[cidx].expiryDate=expiryDate;customers[cidx].status='Active';}
+  showToast('Recharge processed! Invoice: '+invNo,'success');
+  updateBadges();
+  renderRecentRecharges();
+  setTimeout(()=>showReceipt(newR.id),400);
+}
+
+function renderRecentRecharges(){
+  const recent=recharges.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+  document.getElementById('recentRechargesBody').innerHTML=recent.map(r=>`
+    <tr>
+      <td>${getCust(r.custId).name}</td>
+      <td>${getPlan(r.planId).name}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td><b>${fmtCur(r.amount)}</b></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="showReceipt('${r.id}')">🧾</button></td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  RENEWAL
+// ═══════════════════════════════════════════════
+function renderRenewal(){
+  const sections=[
+    {label:'Expiring Today',color:'var(--danger)',bg:'#fee2e2',filter:c=>c.expiryDate&&diffDays(c.expiryDate,today)===0},
+    {label:'Expiring in 3 Days',color:'var(--danger)',bg:'#fee2e2',filter:c=>c.expiryDate&&diffDays(c.expiryDate,today)>0&&diffDays(c.expiryDate,today)<=3},
+    {label:'Expiring in 7 Days',color:'var(--warning)',bg:'#fef3c7',filter:c=>c.expiryDate&&diffDays(c.expiryDate,today)>3&&diffDays(c.expiryDate,today)<=7},
+    {label:'Already Expired',color:'var(--gray-500)',bg:'var(--gray-100)',filter:c=>c.status==='Expired'||(c.expiryDate&&diffDays(c.expiryDate,today)<0)},
+  ];
+  document.getElementById('renewalContent').innerHTML=sections.map(s=>{
+    const custs=customers.filter(s.filter);
+    if(!custs.length)return`<div class="renewal-section"><div class="renewal-section-title"><div class="dot" style="background:${s.color}"></div>${s.label} <span style="color:var(--gray-400);font-weight:400">(0)</span></div><div style="color:var(--gray-400);font-size:13px;padding:8px 0">None</div></div>`;
+    return`<div class="renewal-section">
+      <div class="renewal-section-title"><div class="dot" style="background:${s.color}"></div>${s.label} <span style="background:${s.bg};color:${s.color};padding:2px 8px;border-radius:12px;font-size:12px">${custs.length}</span></div>
+      <div class="renewal-grid">${custs.map(c=>`
+        <div class="renewal-card">
+          <div class="renewal-card-header">
+            <div><div class="renewal-customer">${c.name}</div><div class="renewal-phone">${c.mobile}</div></div>
+            <div class="renewal-plan">${getPlan(c.planId).name}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="renewal-expiry" style="color:${s.color}">Expires: ${c.expiryDate?fmtDate(c.expiryDate):'-'}</div>
+            ${statusBadge(c.status)}
+          </div>
+          <div class="renewal-actions">
+            <button class="btn btn-primary btn-sm" onclick="navigate('recharge');setTimeout(()=>{document.getElementById('rcCustomer').value='${c.id}';onRcCustomerChange()},100)">⚡ Renew</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  BILLING
+// ═══════════════════════════════════════════════
+function renderBilling(){
+  const search=(document.getElementById('billSearch')||{}).value||'';
+  const modeF=(document.getElementById('billModeFilter')||{}).value||'';
+  const totalRev=recharges.reduce((s,r)=>s+r.amount,0);
+  const monthRev=recharges.filter(r=>{const d=new Date(r.date);return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()}).reduce((s,r)=>s+r.amount,0);
+  document.getElementById('billingKpis').innerHTML=`
+    <div class="kpi-card blue"><div class="kpi-label">Total Revenue</div><div class="kpi-value">${fmtCur(totalRev)}</div><div class="kpi-sub">All time</div><div class="kpi-icon">💰</div></div>
+    <div class="kpi-card green"><div class="kpi-label">This Month</div><div class="kpi-value">${fmtCur(monthRev)}</div><div class="kpi-sub">Current month</div><div class="kpi-icon">📅</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Total Invoices</div><div class="kpi-value">${recharges.length}</div><div class="kpi-sub">All payments</div><div class="kpi-icon">📋</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Avg per Customer</div><div class="kpi-value">${fmtCur(Math.round(totalRev/customers.length))}</div><div class="kpi-sub">Per subscriber</div><div class="kpi-icon">📊</div></div>`;
+  let filtered=recharges.filter(r=>{
+    const c=getCust(r.custId);
+    const ms=!search||c.name.toLowerCase().includes(search.toLowerCase())||r.invoiceNo.includes(search);
+    const mm=!modeF||r.payMode===modeF;
+    return ms&&mm;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total=filtered.length;
+  const start=(billCurrentPage-1)*billPageSize;
+  const page=filtered.slice(start,start+billPageSize);
+  document.getElementById('billingTableBody').innerHTML=page.map(r=>`
+    <tr>
+      <td><b>${r.invoiceNo}</b></td>
+      <td><a href="#" onclick="navigate('profile','${r.custId}');return false" style="color:var(--primary)">${getCust(r.custId).name}</a></td>
+      <td>${getPlan(r.planId).name}</td>
+      <td><b>${fmtCur(r.amount)}</b></td>
+      <td>${r.payMode}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="showReceipt('${r.id}')">🧾 Receipt</button></td>
+    </tr>`).join('');
+  document.getElementById('billTableInfo').textContent=`Showing ${start+1}-${Math.min(start+billPageSize,total)} of ${total} records`;
+  renderPagination('billPagination',Math.ceil(total/billPageSize),billCurrentPage,p=>{billCurrentPage=p;renderBilling()});
+}
+
+// ═══════════════════════════════════════════════
+//  DUES
+// ═══════════════════════════════════════════════
+function renderDues(){
+  const search=(document.getElementById('dueSearch')||{}).value||'';
+  const totalDue=dues.reduce((s,d)=>s+d.amountDue,0);
+  const overdue30=dues.filter(d=>diffDays(today,d.dueSince)>=30).length;
+  document.getElementById('duesKpis').innerHTML=`
+    <div class="kpi-card red"><div class="kpi-label">Total Dues</div><div class="kpi-value">${fmtCur(totalDue)}</div><div class="kpi-sub">${dues.length} customers</div><div class="kpi-icon">⚠️</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Customers with Dues</div><div class="kpi-value">${dues.length}</div><div class="kpi-sub">Need follow-up</div><div class="kpi-icon">👥</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Overdue 30+ Days</div><div class="kpi-value">${overdue30}</div><div class="kpi-sub">Critical</div><div class="kpi-icon">🔴</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Avg Due Amount</div><div class="kpi-value">${dues.length?fmtCur(Math.round(totalDue/dues.length)):'₹0'}</div><div class="kpi-sub">Per customer</div><div class="kpi-icon">📊</div></div>`;
+  let filtered=dues.filter(d=>{
+    const c=getCust(d.custId);
+    return !search||c.name.toLowerCase().includes(search.toLowerCase())||c.mobile.includes(search);
+  });
+  document.getElementById('duesTableBody').innerHTML=filtered.map(d=>{
+    const c=getCust(d.custId);
+    const overDays=diffDays(today,d.dueSince);
+    return`<tr>
+      <td><a href="#" onclick="navigate('profile','${d.custId}');return false" style="color:var(--primary);font-weight:700">${c.name}</a></td>
+      <td>${c.mobile}</td>
+      <td><b style="color:var(--danger)">${fmtCur(d.amountDue)}</b></td>
+      <td>${fmtDate(d.dueSince)}</td>
+      <td><span style="color:${overDays>30?'var(--danger)':'var(--warning)'};font-weight:700">${overDays} days</span></td>
+      <td>${fmtDate(d.lastRecharge)}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn btn-success btn-sm" onclick="markDuePaid('${d.custId}')">✓ Mark Paid</button>
+      </td>
+    </tr>`;}).join('');
+}
+
+function markDuePaid(custId){
+  dues=dues.filter(d=>d.custId!==custId);
+  const c=getCust(custId);
+  showToast(`${c.name} marked as paid`,'success');
+  updateBadges();
+  renderDues();
+}
+
+
+// ═══════════════════════════════════════════════
+//  AREAS
+// ═══════════════════════════════════════════════
+function renderAreas(){
+  const colors=['#2563eb','#7c3aed','#16a34a','#d97706','#0891b2','#dc2626'];
+  document.getElementById('areaGrid').innerHTML=areas.map((a,i)=>{
+    const custs=customers.filter(c=>c.area===a.id);
+    const active=custs.filter(c=>c.status==='Active').length;
+    const rev=recharges.filter(r=>customers.find(c=>c.id===r.custId&&c.area===a.id)).reduce((s,r)=>s+r.amount,0);
+    return`<div class="area-card">
+      <div class="area-name"><span style="width:10px;height:10px;border-radius:50%;background:${colors[i%colors.length]};display:inline-block"></span>${a.name}</div>
+      <div class="area-stat"><span class="area-stat-key">Total Customers</span><span class="area-stat-val">${custs.length}</span></div>
+      <div class="area-stat"><span class="area-stat-key">Active</span><span class="area-stat-val" style="color:var(--success)">${active}</span></div>
+      <div class="area-stat"><span class="area-stat-key">Expired</span><span class="area-stat-val" style="color:var(--danger)">${custs.filter(c=>c.status==='Expired').length}</span></div>
+      <div class="area-stat"><span class="area-stat-key">Revenue</span><span class="area-stat-val">${fmtCur(rev)}</span></div>
+      <div class="area-stat"><span class="area-stat-key">Technician</span><span class="area-stat-val" style="font-size:11px">${a.tech||'-'}</span></div>
+    </div>`;}).join('');
+  document.getElementById('areasTableBody').innerHTML=areas.map((a,i)=>{
+    const custs=customers.filter(c=>c.area===a.id);
+    const active=custs.filter(c=>c.status==='Active').length;
+    const rev=recharges.filter(r=>customers.find(c=>c.id===r.custId&&c.area===a.id)).reduce((s,r)=>s+r.amount,0);
+    return`<tr>
+      <td><b>${a.name}</b><br><small style="color:var(--gray-400)">${a.desc}</small></td>
+      <td>${custs.length}</td>
+      <td><span style="color:var(--success);font-weight:700">${active}</span></td>
+      <td><span style="color:var(--danger);font-weight:700">${custs.filter(c=>c.status==='Expired').length}</span></td>
+      <td><b>${fmtCur(rev)}</b></td>
+      <td><div style="background:var(--gray-200);border-radius:4px;height:8px;width:100px"><div style="background:var(--primary);height:8px;border-radius:4px;width:${custs.length?Math.round(active/custs.length*100):0}%"></div></div></td>
+    </tr>`;}).join('');
+  // populate area dropdowns
+  ['custAreaFilter','c_area','reportArea'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const cur=el.value;
+    while(el.options.length>1)el.remove(1);
+    areas.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.name;el.appendChild(o);});
+    if(cur)el.value=cur;
+  });
+}
+
+function addArea(){
+  const name=document.getElementById('a_name').value.trim();
+  if(!name){showToast('Area name required','error');return;}
+  areas.push({id:'A'+(areas.length+1),name,desc:document.getElementById('a_desc').value,tech:document.getElementById('a_tech').value});
+  closeModal('addAreaModal');
+  showToast('Area added','success');
+  renderAreas();
+  ['a_name','a_desc','a_tech'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ═══════════════════════════════════════════════
+//  REPORTS
+// ═══════════════════════════════════════════════
+function renderReport(){
+  const type=(document.getElementById('reportType')||{}).value||'revenue';
+  const titles={revenue:'Revenue Report',customer:'Customer Report',recharge:'Recharge Report',expiry:'Expiry Report',collection:'Collection Report'};
+  document.getElementById('reportTableTitle').textContent=titles[type]||type;
+  const head=document.getElementById('reportHead');
+  const body=document.getElementById('reportBody');
+  if(type==='revenue'){
+    head.innerHTML='<tr><th>Month</th><th>Recharges</th><th>Revenue</th><th>Top Plan</th><th>New Customers</th></tr>';
+    const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const rows=[];
+    for(let i=0;i<6;i++){
+      const mi=(today.getMonth()-5+i+12)%12;
+      const rev=8000+Math.round(Math.random()*6000);
+      rows.push(`<tr><td>${months[mi]} 2024</td><td>${4+Math.floor(Math.random()*4)}</td><td><b>${fmtCur(rev)}</b></td><td>Standard 100 Mbps</td><td>${1+Math.floor(Math.random()*3)}</td></tr>`);
+    }
+    const curMonthRev=recharges.filter(r=>{const d=new Date(r.date);return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()}).reduce((s,r)=>s+r.amount,0);
+    rows.push(`<tr style="font-weight:700;background:var(--primary-light)"><td>${months[today.getMonth()]} 2024 (Current)</td><td>${recharges.length}</td><td style="color:var(--primary)">${fmtCur(curMonthRev)}</td><td>Standard 100 Mbps</td><td>3</td></tr>`);
+    body.innerHTML=rows.join('');
+    document.getElementById('reportSummary').textContent=`Total: ${fmtCur(curMonthRev+44000)}`;
+  } else if(type==='customer'){
+    head.innerHTML='<tr><th>ID</th><th>Name</th><th>Mobile</th><th>Area</th><th>Plan</th><th>Status</th><th>Installed</th></tr>';
+    body.innerHTML=customers.map(c=>`<tr><td>${c.id}</td><td><b>${c.name}</b></td><td>${c.mobile}</td><td>${getArea(c.area).name}</td><td>${getPlan(c.planId).name}</td><td>${statusBadge(c.status)}</td><td>${fmtDate(c.installDate)}</td></tr>`).join('');
+    document.getElementById('reportSummary').textContent=`Total: ${customers.length} customers`;
+  } else if(type==='recharge'){
+    head.innerHTML='<tr><th>Invoice</th><th>Customer</th><th>Plan</th><th>Date</th><th>Amount</th><th>Mode</th></tr>';
+    body.innerHTML=recharges.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(r=>`<tr><td>${r.invoiceNo}</td><td>${getCust(r.custId).name}</td><td>${getPlan(r.planId).name}</td><td>${fmtDate(r.date)}</td><td><b>${fmtCur(r.amount)}</b></td><td>${r.payMode}</td></tr>`).join('');
+    document.getElementById('reportSummary').textContent=`Total: ${fmtCur(recharges.reduce((s,r)=>s+r.amount,0))}`;
+  } else if(type==='expiry'){
+    head.innerHTML='<tr><th>Customer</th><th>Mobile</th><th>Plan</th><th>Expiry</th><th>Days Left</th><th>Status</th></tr>';
+    const expCusts=customers.filter(c=>c.expiryDate).sort((a,b)=>new Date(a.expiryDate)-new Date(b.expiryDate));
+    body.innerHTML=expCusts.map(c=>`<tr><td><b>${c.name}</b></td><td>${c.mobile}</td><td>${getPlan(c.planId).name}</td><td>${fmtDate(c.expiryDate)}</td><td>${daysLeftBadge(c.expiryDate)}</td><td>${statusBadge(c.status)}</td></tr>`).join('');
+    document.getElementById('reportSummary').textContent=`Total: ${expCusts.length} customers`;
+  } else if(type==='collection'){
+    head.innerHTML='<tr><th>Mode</th><th>Count</th><th>Total Amount</th><th>% Share</th></tr>';
+    const modes=['Cash','UPI','Bank Transfer','Card'];
+    const total=recharges.reduce((s,r)=>s+r.amount,0);
+    body.innerHTML=modes.map(m=>{
+      const mR=recharges.filter(r=>r.payMode===m);
+      const amt=mR.reduce((s,r)=>s+r.amount,0);
+      return`<tr><td><b>${m}</b></td><td>${mR.length}</td><td>${fmtCur(amt)}</td><td>${total?Math.round(amt/total*100):0}%</td></tr>`;
+    }).join('');
+    document.getElementById('reportSummary').textContent=`Total collected: ${fmtCur(total)}`;
+  }
+  // populate plan filter
+  const planEl=document.getElementById('reportPlan');
+  if(planEl&&planEl.options.length<=1){plans.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;planEl.appendChild(o);});}
+}
+
+// ═══════════════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════════════
+function renderNotifications(){
+  document.getElementById('notifList').innerHTML=notifications.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" id="notif-${n.id}">
+      <div class="notif-icon" style="background:${n.color}">${n.icon}</div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}${!n.read?'<span style="width:8px;height:8px;border-radius:50%;background:var(--primary);display:inline-block;margin-left:6px"></span>':''}</div>
+        <div class="notif-msg">${n.msg}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="flex-shrink:0" onclick="readNotif('${n.id}')">✓</button>
+    </div>`).join('');
+}
+
+function readNotif(id){
+  const n=notifications.find(n=>n.id===id);
+  if(n)n.read=true;
+  renderNotifications();
+  updateBadges();
+}
+
+function markAllRead(){
+  notifications.forEach(n=>n.read=true);
+  renderNotifications();
+  updateBadges();
+  showToast('All notifications marked as read','success');
+}
+
+// ═══════════════════════════════════════════════
+//  RECEIPT
+// ═══════════════════════════════════════════════
+function showReceipt(rechargeId){
+  const r=recharges.find(x=>x.id===rechargeId);
+  if(!r)return;
+  const c=getCust(r.custId);
+  const p=getPlan(r.planId);
+  const gstAmt=Math.round(p.price*p.gst/100);
+  document.getElementById('receiptContent').innerHTML=`
+    <div class="receipt">
+      <div class="receipt-logo">
+        <div style="font-size:28px">📶</div>
+        <div class="r-name">WiFiPro Networks</div>
+        <div class="r-tag">GST: 29AABCU9603R1ZJ</div>
+      </div>
+      <hr class="receipt-divider">
+      <div style="text-align:center;margin-bottom:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:1px">Payment Receipt</div>
+        <div style="font-size:14px;font-weight:800;color:var(--gray-900);margin-top:4px">${r.invoiceNo}</div>
+      </div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Customer</span><span><b>${c.name}</b></span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Mobile</span><span>${c.mobile}</span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Plan</span><span>${p.name}</span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Speed</span><span>${p.speed} Mbps</span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Validity</span><span>${p.duration} Days</span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Start Date</span><span>${fmtDate(r.startDate)}</span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Expiry Date</span><span>${fmtDate(r.expiryDate)}</span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Payment Mode</span><span>${r.payMode}</span></div>
+      <div class="receipt-row"><span style="color:var(--gray-500)">Date</span><span>${fmtDate(r.date)}</span></div>
+      <hr class="receipt-divider">
+      <div class="receipt-row"><span>Base Amount</span><span>${fmtCur(p.price)}</span></div>
+      <div class="receipt-row"><span>GST (${p.gst}%)</span><span>${fmtCur(gstAmt)}</span></div>
+      <div class="receipt-row total"><span>Total Paid</span><span style="color:var(--primary)">${fmtCur(r.amount)}</span></div>
+      <div class="receipt-footer">Thank you for choosing WiFiPro Networks<br>Support: +91 98765 43210 | support@wifipro.in</div>
+    </div>`;
+  openModal('receiptModal');
+}
+
+function printReceipt(){
+  const content=document.getElementById('receiptContent').innerHTML;
+  const w=window.open('','_blank','width=500,height=700');
+  const css='body{font-family:sans-serif;margin:20px}.receipt{max-width:400px;margin:auto}.receipt-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}.total{font-weight:700;font-size:15px;border-top:2px solid #ccc;padding-top:8px;margin-top:6px}.receipt-footer{text-align:center;margin-top:12px;font-size:11px;color:#888}hr{border:none;border-top:1px dashed #ccc;margin:12px 0}.r-name{font-size:18px;font-weight:800}.r-tag{font-size:11px;color:#888}.receipt-logo{text-align:center;margin-bottom:12px}';
+  w.document.write('<html><head><title>Receipt<\/title><style>'+css+'<\/style><\/head><body>'+content+'<\/body><\/html>');
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
+
+// ═══════════════════════════════════════════════
+//  MODALS & FORMS
+// ═══════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-backdrop'))e.target.classList.remove('show')});
+
+function addCustomer(){
+  const name=document.getElementById('c_name').value.trim();
+  const mobile=document.getElementById('c_mobile').value.trim();
+  const address=document.getElementById('c_address').value.trim();
+  const area=document.getElementById('c_area').value;
+  if(!name||!mobile||!address||!area){showToast('Fill required fields (Name, Mobile, Address, Area)','error');return;}
+  const id=genId('C',customers);
+  customers.push({
+    id,name,mobile,altMobile:document.getElementById('c_altMobile').value,
+    email:document.getElementById('c_email').value,address,area,
+    mac:document.getElementById('c_mac').value,username:document.getElementById('c_username').value,
+    password:document.getElementById('c_password').value,connType:document.getElementById('c_connType').value,
+    installDate:document.getElementById('c_installDate').value||today.toISOString().split('T')[0],
+    planId:document.getElementById('c_plan').value||plans[0].id,
+    status:'Pending Installation',expiryDate:'',notes:''
+  });
+  notifications.unshift({id:'N'+(notifications.length+1),type:'success',icon:'👤',title:'New Customer Added',msg:`${name} registered. Pending installation.`,time:'Just now',read:false,color:'#dcfce7'});
+  closeModal('addCustomerModal');
+  showToast('Customer added: '+name,'success');
+  updateBadges();
+  ['c_name','c_mobile','c_altMobile','c_email','c_address','c_mac','c_username','c_password'].forEach(id=>document.getElementById(id).value='');
+  if(currentPage==='customers')renderCustomers();
+  else if(currentPage==='dashboard')renderDashboard();
+}
+
+// ═══════════════════════════════════════════════
+//  PAGINATION
+// ═══════════════════════════════════════════════
+function renderPagination(containerId,totalPages,current,onPageClick){
+  const el=document.getElementById(containerId);
+  if(!el||totalPages<=1){if(el)el.innerHTML='';return;}
+  let html='';
+  html+=`<div class="page-btn ${current===1?'disabled':''}" onclick="if(${current}>1)(${onPageClick.toString()})(${current-1})">‹</div>`;
+  for(let i=1;i<=totalPages;i++){
+    if(totalPages>7&&i>2&&i<totalPages-1&&Math.abs(i-current)>1){if(i===3||i===totalPages-2)html+=`<div class="page-btn" style="border:none;cursor:default">…</div>`;continue;}
+    html+=`<div class="page-btn ${i===current?'active':''}" onclick="(${onPageClick.toString()})(${i})">${i}</div>`;
+  }
+  html+=`<div class="page-btn ${current===totalPages?'disabled':''}" onclick="if(${current}<${totalPages})(${onPageClick.toString()})(${current+1})">›</div>`;
+  el.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg,type='info'){
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300)},3000);
+}
+
+// ═══════════════════════════════════════════════
+//  GLOBAL SEARCH
+// ═══════════════════════════════════════════════
+function handleGlobalSearch(val){
+  if(!val.trim())return;
+  const match=customers.find(c=>c.name.toLowerCase().includes(val.toLowerCase())||c.mobile.includes(val)||c.id.toLowerCase()===val.toLowerCase());
+  if(match){navigate('profile',match.id);}
+  else{showToast('No customer found for: '+val,'info');}
+}
+
+// ═══════════════════════════════════════════════
+//  SETTINGS SAVE
+// ═══════════════════════════════════════════════
+function saveSettings(){showToast('Settings saved successfully','success')}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+function populateDropdowns(){
+  // c_area, c_plan
+  const areaEl=document.getElementById('c_area');
+  if(areaEl){areas.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.name;areaEl.appendChild(o);})}
+  const planEl=document.getElementById('c_plan');
+  if(planEl){plans.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name+' - '+fmtCur(p.final);planEl.appendChild(o);})}
+  // recharge date defaults
+  const sd=document.getElementById('rcStartDate');
+  if(sd)sd.value=today.toISOString().split('T')[0];
+  // report dates
+  const rf=document.getElementById('reportFrom');const rt=document.getElementById('reportTo');
+  if(rf){const d=new Date(today);d.setDate(1);rf.value=d.toISOString().split('T')[0];}
+  if(rt)rt.value=today.toISOString().split('T')[0];
+  // install date default
+  const inst=document.getElementById('c_installDate');
+  if(inst)inst.value=today.toISOString().split('T')[0];
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  populateDropdowns();
+  renderDashboard();
+  updateBadges();
+  const mq=window.matchMedia('(max-width:768px)');
+  if(!mq.matches)document.getElementById('sidebar').classList.remove('open');
+});
+window.addEventListener('resize',()=>{
+  if(currentPage==='dashboard') renderCharts();
+});
+</script>
+</body>
+</html>
